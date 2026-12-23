@@ -110,7 +110,8 @@ function _logWrap(...args: any[]) {
 function registeMethodOnWindow(
   name: string,
   realName?: string,
-  needStringify = true
+  needStringify = true,
+  timeout = DATABASE_RPC_TIMEOUT_MS
 ) {
   _logWrap(`=> (database api) registe ${realName ?? name}`);
 
@@ -129,9 +130,7 @@ function registeMethodOnWindow(
           realName ?? name
         } method with args ${JSON.stringify(args)}`
       );
-      const response = await rpc.invoke(name, ...args, {
-        timeout: DATABASE_RPC_TIMEOUT_MS,
-      });
+      const response = await rpc.invoke(name, ...args, { timeout });
       _logWrap(
         `=> (invoked by go wasm) run ${realName ?? name} method with response `,
         JSON.stringify(response)
@@ -150,7 +149,10 @@ function registeMethodOnWindow(
 }
 
 // register method on window for go wasm invoke
-export function initDatabaseAPI(isLogStandardOutput = true): void {
+export function initDatabaseAPI(
+  isLogStandardOutput = true,
+  initDBTimeoutMs = DATABASE_RPC_TIMEOUT_MS
+): void {
   if (!rpc) {
     return;
   }
@@ -169,7 +171,14 @@ export function initDatabaseAPI(isLogStandardOutput = true): void {
   window.fileMapClear = registeMethodOnWindow('fileMapClear');
 
   window.setSqlWasmPath = registeMethodOnWindow('setSqlWasmPath');
-  window.initDB = registeMethodOnWindow('initDB');
+  // Only initDB may have to fetch SQL WASM and open IndexedDB on a cold start.
+  const timeout =
+    Number.isInteger(initDBTimeoutMs) &&
+    initDBTimeoutMs > 0 &&
+    initDBTimeoutMs <= 2147483647
+      ? initDBTimeoutMs
+      : DATABASE_RPC_TIMEOUT_MS;
+  window.initDB = registeMethodOnWindow('initDB', undefined, true, timeout);
   window.closeDB = registeMethodOnWindow('closeDB');
 
   // message
