@@ -45,6 +45,33 @@ function parseData<T>(response: DatabaseResponse<string>): T {
   return JSON.parse(response.data) as T;
 }
 
+test('initDB can wait longer than the default database RPC timeout', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.goto('/');
+  await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
+
+  // Hold the SQL WASM response while the bridge's normal 4.5s deadline passes.
+  let delayed = false;
+  await page.route('**/assets/sql-wasm.wasm', async route => {
+    await page.clock.fastForward(5000);
+    delayed = true;
+    await route.continue();
+  });
+  await page.evaluate(() =>
+    (window as any).__OPENIM_E2E__.initialize({
+      coreWasmPath: '/assets/openIM.wasm',
+      sqlWasmPath: '/assets/sql-wasm.wasm',
+      initDBTimeoutMs: 60000,
+      debug: false,
+    })
+  );
+  const result = await invokeDatabase(page, 'initDB', ['slow_start', '']);
+  expect(delayed).toBe(true);
+  expect(result.errCode, result.errMsg).toBe(0);
+});
+
 test('group-member database methods match the Go DB contract', async ({
   page,
 }) => {

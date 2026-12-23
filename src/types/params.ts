@@ -25,6 +25,11 @@ import {
 export type WasmPathConfig = {
   coreWasmPath?: string;
   sqlWasmPath?: string;
+  /**
+   * Worker timeout for initDB only, in milliseconds (default 4500).
+   * Keep it below the Go WASM core's JavaScript callback timeout.
+   */
+  initDBTimeoutMs?: number;
   debug?: boolean;
 };
 

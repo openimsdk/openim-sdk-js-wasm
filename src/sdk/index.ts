@@ -93,10 +93,10 @@ class WasmSdk extends Emitter {
   private parseResponses = true;
   private logToConsole = true;
 
-  constructor(url = '/openIM.wasm', debug = true) {
+  constructor(url = '/openIM.wasm', debug = true, initDBTimeoutMs?: number) {
     super();
 
-    initDatabaseAPI(debug);
+    initDatabaseAPI(debug, initDBTimeoutMs);
     this.logToConsole = debug;
     this.wasmInitializationPromise = initializeWasm(url);
     this.goRuntimeExitPromise = getGoExitPromise();
@@ -1453,7 +1453,7 @@ export function getSDK(config?: WasmPathConfig): WasmSdk {
     return instance;
   }
 
-  instance = new WasmSdk(coreWasmPath, debug);
+  instance = new WasmSdk(coreWasmPath, debug, config?.initDBTimeoutMs);
 
   if (sqlWasmPath) {
     window.setSqlWasmPath(sqlWasmPath);

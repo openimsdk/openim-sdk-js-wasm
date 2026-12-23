@@ -55,6 +55,7 @@ function initialize(config) {
     coreWasmPath: config.coreWasmPath,
     sqlWasmPath: config.sqlWasmPath,
     debug: config.debug,
+    initDBTimeoutMs: config.initDBTimeoutMs,
   });
   for (const eventName of Object.values(OpenIMModule.SdkEvent)) {
     if (eventName === OpenIMModule.SdkEvent.UnUsedEvent) {

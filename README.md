@@ -48,6 +48,12 @@ import { getSDK } from '@openim/wasm-client-sdk';
 const OpenIM = getSDK();
 ```
 
+On a cold start, loading SQL WASM and opening IndexedDB can take longer than the
+default 4500 ms. To change only the worker timeout for `initDB`, pass
+`getSDK({ initDBTimeoutMs: 60000 })` on the first call. Use this value only
+with a Go WASM core whose JavaScript callback timeout exceeds 60 seconds.
+Other database operations keep their existing timeouts.
+
 ### Logging In and Listening for Connection Status
 
 > Note: You need to [deploy](https://github.com/openimsdk/open-im-server#rocket-quick-start) OpenIM Server first, the default port of OpenIM Server is 10001, 10002.
